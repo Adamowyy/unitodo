@@ -1,4 +1,4 @@
-// db/migrate-v7.js — Add force_password_change column to users
+// db/migrate-v7.js: Add force_password_change column to users
 require('dotenv').config({ path: '.env.local' });
 const { Pool } = require('pg');
 

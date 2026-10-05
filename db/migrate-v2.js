@@ -1,4 +1,4 @@
-// db/migrate-v2.js — Add assigned_to column
+// db/migrate-v2.js: Add assigned_to column
 require('dotenv').config({ path: '.env.local' });
 const { Pool } = require('pg');
 

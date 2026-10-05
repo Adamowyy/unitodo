@@ -1,4 +1,4 @@
-// db/migrate-v3.js — Add created_by column to items
+// db/migrate-v3.js: Add created_by column to items
 require('dotenv').config({ path: '.env.local' });
 const { Pool } = require('pg');
 

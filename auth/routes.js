@@ -1,4 +1,4 @@
-// auth/routes.js — login, registration and password change endpoints
+// auth/routes.js: login, registration and password change endpoints
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const rateLimit = require('express-rate-limit');
@@ -115,17 +115,17 @@ router.get('/logout', (req, res) => {
   res.redirect('/login');
 });
 
-// GET /me — used by the desktop wrapper to check the session
+// GET /me, used by the desktop wrapper to check the session
 router.get('/me', requireAuth, (req, res) => {
   res.json({ id: req.user.id, username: req.user.username });
 });
 
-// GET /change-password — form shown after an administrator reset
+// GET /change-password, form shown after an administrator reset
 router.get('/change-password', requireAuth, (req, res) => {
   renderForm(req, res, 'change-password', 'password.change_title', null);
 });
 
-// POST /change-password — stores the new password and clears the flag
+// POST /change-password, stores the new password and clears the flag
 router.post('/change-password', requireAuth, async (req, res) => {
   const { new_password, confirm_password } = req.body;
 

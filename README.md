@@ -26,25 +26,28 @@ lives in `i18n/index.js`, one table per language, so a third language is one mor
 
 ## What it does
 
-- **Project groups** — group cards with categories, member counts and live task counters.
-- **Tasks** — Todo / In progress / Done board, drag and drop on desktop, buttons on touch devices.
-- **Subtasks** — checklists inside a task, with their own edit and delete actions.
-- **Priorities and due dates** — four priority levels, overdue dates highlighted.
-- **Search, sort, filter** — full-text search over titles and content, sorting by date, priority,
+- **Project groups**: group cards with categories, member counts and live task counters.
+- **Tasks**: Todo / In progress / Done board, drag and drop on desktop, buttons on touch devices.
+- **Subtasks**: checklists inside a task, with their own edit and delete actions.
+- **Priorities and due dates**: four priority levels, overdue dates highlighted.
+- **Search, sort, filter**: full-text search over titles and content, sorting by date, priority,
   title or due date, filter by status, and a "hide done" switch.
-- **Notes and comments** — notes per group, comments with an author and a delete action.
+- **Notes and comments**: notes per group, comments with an author and a delete action.
 - **Emoji reactions** on tasks, and live sync that notices changes made by other people.
-- **Collaboration** — invite codes, member list, owner and member roles.
-- **Admin panel** — user, group and item counters, recent registrations, password reset with a
+- **Collaboration**: invite codes, member list, owner and member roles.
+- **Admin panel**: user, group and item counters, recent registrations, password reset with a
   forced change on first login, account deletion.
-- **Privacy policy page** — a generic template for whoever operates the instance.
+- **Privacy policy page**: a generic template for whoever operates the instance.
 
 ## Screenshots
 
-| Notes and comments | Tasks and subtasks |
-|---|---|
-| ![Notes with a comment thread, each note showing its author and timestamp](docs/notes.jpg) | ![The kanban board with priorities, due dates, assignees, subtasks and emoji reactions](docs/tasks.jpg) |
-| Notes carry their author, a timestamp and a comment thread with a delete action per comment. | Tasks move between Todo, In progress and Done; each card shows priority, due date, assignee, subtask checklist and reactions. |
+![The kanban board: Todo, In progress and Done, with subtasks and emoji reactions on the cards](docs/tasks.jpg)
+
+<sub>Tasks move between the three columns by drag and drop on a desktop and by buttons on a touch screen. A card shows its priority, due date, assignee, subtask checklist and reactions.</sub>
+
+![A note with its comment thread, each entry carrying its author and timestamp](docs/notes.jpg)
+
+<sub>Notes belong to a group and keep their author and timestamp. Every note carries a comment thread, and a comment can be deleted by the person who can see it.</sub>
 
 ## Requirements
 
@@ -145,7 +148,7 @@ UniTodo to samodzielnie hostowany menedżer zadań i notatek: grupy projektów, 
 podzadaniami, priorytetami i terminami oraz notatki z komentarzami. Grupy dołącza się przez kod
 zaproszenia, a każdy użytkownik widzi wyłącznie swoje grupy.
 
-Interfejs jest dostępny w języku **angielskim (domyślnym)** i **polskim** — język przełącza się w
+Interfejs jest dostępny w języku **angielskim (domyślnym)** i **polskim**, język przełącza się w
 nawigacji, a wszystkie teksty leżą w `i18n/index.js`. Instalacja: `npm install`, `npm run migrate`,
 `npm run server`. Wersja desktopowa (Electron, Windows) wymaga adresu wdrożenia w zmiennej
 `UNITODO_URL` albo w pliku `unitodo.config.json`. Testy: `npm test`. Licencja: MIT.

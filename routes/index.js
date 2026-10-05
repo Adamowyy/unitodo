@@ -1,9 +1,9 @@
-// routes/index.js — dashboard, groups and membership
+// routes/index.js: dashboard, groups and membership
 const express = require('express');
 const router = express.Router();
 const { getAll, getOne, run } = require('../db/pg');
 
-// GET / — dashboard grouped by category
+// GET /, dashboard grouped by category
 router.get('/', async (req, res) => {
   const groups = await getAll(
     `SELECT g.*, gm.role,
@@ -36,7 +36,7 @@ router.get('/', async (req, res) => {
   });
 });
 
-// POST /groups — create
+// POST /groups, create
 router.post('/groups', async (req, res) => {
   const { name, description, category } = req.body;
   if (!name?.trim()) {
@@ -60,7 +60,7 @@ router.post('/groups', async (req, res) => {
   res.redirect('/');
 });
 
-// PUT /groups/:id — update (owner only)
+// PUT /groups/:id, update (owner only)
 router.put('/groups/:id', async (req, res) => {
   const membership = await getOne(
     'SELECT role FROM group_members WHERE group_id = $1 AND user_id = $2',
@@ -74,7 +74,7 @@ router.put('/groups/:id', async (req, res) => {
   res.redirect('/');
 });
 
-// DELETE /groups/:id — delete (owner only)
+// DELETE /groups/:id, delete (owner only)
 router.delete('/groups/:id', async (req, res) => {
   const membership = await getOne(
     'SELECT role FROM group_members WHERE group_id = $1 AND user_id = $2',
@@ -87,7 +87,7 @@ router.delete('/groups/:id', async (req, res) => {
   res.redirect('/');
 });
 
-// POST /groups/:id/leave — leave (non-owner only)
+// POST /groups/:id/leave, leave (non-owner only)
 router.post('/groups/:id/leave', async (req, res) => {
   const membership = await getOne(
     'SELECT role FROM group_members WHERE group_id = $1 AND user_id = $2',
@@ -102,7 +102,7 @@ router.post('/groups/:id/leave', async (req, res) => {
   res.redirect('/');
 });
 
-// GET /groups/:id/members — member list
+// GET /groups/:id/members, member list
 router.get('/groups/:id/members', async (req, res) => {
   const group = await getOne('SELECT * FROM groups WHERE id = $1', [req.params.id]);
   if (!group) return res.redirect('/');
@@ -118,7 +118,7 @@ router.get('/groups/:id/members', async (req, res) => {
   });
 });
 
-// POST /groups/:id/invite — generate or regenerate the invite code
+// POST /groups/:id/invite, generate or regenerate the invite code
 router.post('/groups/:id/invite', async (req, res) => {
   const result = await run(
     'UPDATE groups SET invite_code = gen_random_uuid() WHERE id = $1 RETURNING invite_code',
@@ -127,7 +127,7 @@ router.post('/groups/:id/invite', async (req, res) => {
   res.json({ invite_code: result.rows[0].invite_code });
 });
 
-// POST /groups/join/:code — join through an invite code
+// POST /groups/join/:code, join through an invite code
 router.post('/groups/join/:code', async (req, res) => {
   const group = await getOne('SELECT * FROM groups WHERE invite_code = $1', [req.params.code]);
   if (!group) return res.json({ error: res.locals.t('error.invite_code_invalid') });
@@ -140,7 +140,7 @@ router.post('/groups/join/:code', async (req, res) => {
   res.redirect(`/groups/${group.id}/notes`);
 });
 
-// DELETE /groups/:id/members/:userId — remove a member (owner only)
+// DELETE /groups/:id/members/:userId, remove a member (owner only)
 router.delete('/groups/:id/members/:userId', async (req, res) => {
   const group = await getOne('SELECT * FROM groups WHERE id = $1', [req.params.id]);
   if (!group) return res.redirect('/');
@@ -156,7 +156,7 @@ router.delete('/groups/:id/members/:userId', async (req, res) => {
   res.redirect(`/groups/${req.params.id}/members`);
 });
 
-// GET /groups/:id/poll?since=<ISO> — has anything changed since that timestamp?
+// GET /groups/:id/poll?since=<ISO>, has anything changed since that timestamp?
 router.get('/groups/:id/poll', async (req, res) => {
   const since = req.query.since;
   if (!since) return res.json({ hasChanges: false });

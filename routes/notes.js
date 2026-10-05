@@ -1,4 +1,4 @@
-// routes/notes.js — notes, their comments and search
+// routes/notes.js: notes, their comments and search
 const express = require('express');
 const router = express.Router();
 const { getAll, getOne, run } = require('../db/pg');
@@ -77,7 +77,7 @@ router.post('/groups/:id/notes', async (req, res) => {
   res.redirect(`/groups/${req.params.id}/notes`);
 });
 
-// POST /notes/:id/comments — add a comment
+// POST /notes/:id/comments, add a comment
 router.post('/notes/:id/comments', async (req, res) => {
   try {
     const note = await getOne("SELECT group_id FROM items WHERE id = $1 AND type = 'note'", [req.params.id]);
@@ -99,7 +99,7 @@ router.post('/notes/:id/comments', async (req, res) => {
   }
 });
 
-// DELETE /comments/:id — delete a comment
+// DELETE /comments/:id, delete a comment
 router.delete('/comments/:id', async (req, res) => {
   const comment = await getOne("SELECT i.*, i.group_id FROM items i WHERE i.id = $1 AND i.type = 'comment'", [req.params.id]);
   if (comment) {

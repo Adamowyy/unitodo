@@ -1,4 +1,4 @@
-// routes/admin.js — admin panel
+// routes/admin.js: admin panel
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const router = express.Router();
@@ -50,12 +50,12 @@ function renderPanel(req, res, extras = {}) {
   });
 }
 
-// GET /admin — dashboard with stats
+// GET /admin, dashboard with stats
 router.get('/', async (req, res) => {
   renderPanel(req, res, { stats: await getStats() });
 });
 
-// POST /admin/users/:id/reset-password — generate a new password for one user
+// POST /admin/users/:id/reset-password, generate a new password for one user
 router.post('/users/:id/reset-password', async (req, res) => {
   const newPassword = Math.random().toString(36).slice(-10);
   const hash = bcrypt.hashSync(newPassword, BCRYPT_ROUNDS);
@@ -72,7 +72,7 @@ router.post('/users/:id/reset-password', async (req, res) => {
   });
 });
 
-// POST /admin/users/:id/delete — delete a user and everything they created
+// POST /admin/users/:id/delete, delete a user and everything they created
 router.post('/users/:id/delete', async (req, res) => {
   const t = res.locals.t;
   const userId = parseInt(req.params.id);

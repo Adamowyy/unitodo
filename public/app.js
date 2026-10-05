@@ -1,4 +1,4 @@
-// public/app.js — front-end behaviour shared by every page
+// public/app.js: front-end behaviour shared by every page
 
 // Desktop wrapper detection
 (function() {

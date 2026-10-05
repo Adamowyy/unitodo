@@ -1,4 +1,4 @@
-// db/migrate.js — One-shot schema migration for PostgreSQL (Neon/Vercel)
+// db/migrate.js: One-shot schema migration for PostgreSQL (Neon/Vercel)
 require('dotenv').config({ path: '.env.local' });
 const { Pool } = require('pg');
 

@@ -1,4 +1,4 @@
-// db/migrate-v6.js — Add category column to groups
+// db/migrate-v6.js: Add category column to groups
 require('dotenv').config({ path: '.env.local' });
 const { Pool } = require('pg');
 

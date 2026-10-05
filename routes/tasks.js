@@ -1,4 +1,4 @@
-// routes/tasks.js — kanban board, subtasks and emoji reactions
+// routes/tasks.js: kanban board, subtasks and emoji reactions
 const express = require('express');
 const router = express.Router();
 const { getAll, getOne, run } = require('../db/pg');
@@ -153,7 +153,7 @@ router.put('/tasks/:id/toggle', async (req, res) => {
   res.json({ success: true, is_completed: newCompleted });
 });
 
-// PUT /tasks/:id/move — status change from drag & drop, assigns the mover
+// PUT /tasks/:id/move, status change from drag & drop, assigns the mover
 router.put('/tasks/:id/move', async (req, res) => {
   const { status } = req.body;
   if (!['todo', 'in_progress', 'done'].includes(status)) return res.json({ error: 'Invalid status' });
@@ -188,7 +188,7 @@ router.delete('/subtasks/:id', async (req, res) => {
   }
 });
 
-// POST /tasks/:id/react — toggle one emoji reaction
+// POST /tasks/:id/react, toggle one emoji reaction
 router.post('/tasks/:id/react', async (req, res) => {
   const { emoji } = req.body;
   if (!emoji) return res.json({ success: false });

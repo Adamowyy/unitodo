@@ -1,4 +1,4 @@
-// auth/index.js — JWT auth middleware and helpers
+// auth/index.js: JWT auth middleware and helpers
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const { getOne } = require('../db/pg');
@@ -25,7 +25,7 @@ function isAdmin(userId) {
   return ADMIN_IDS.includes(userId);
 }
 
-// Require admin — must be authenticated AND be an admin
+// Require admin, must be authenticated AND be an admin
 async function requireAdmin(req, res, next) {
   if (!req.user) {
     return res.redirect('/login');
@@ -42,7 +42,7 @@ async function requireAdmin(req, res, next) {
   next();
 }
 
-// Require auth — redirect to login if no valid token.
+// Require auth, redirect to login if no valid token.
 // If force_password_change is set, only allow /change-password and /logout.
 async function requireAuth(req, res, next) {
   const token = req.cookies?.token || req.headers.authorization?.replace('Bearer ', '');
@@ -63,7 +63,7 @@ async function requireAuth(req, res, next) {
     res.locals.user = req.user;
     res.locals.isAdmin = isAdmin(user.id);
 
-    // Force password change — only allow change-password and logout
+    // Force password change, only allow change-password and logout
     if (user.force_password_change) {
       const allowedPaths = ['/change-password', '/logout'];
       if (!allowedPaths.includes(req.path)) {
@@ -83,7 +83,7 @@ async function requireAuth(req, res, next) {
   }
 }
 
-// Optional auth — sets req.user if token present, but doesn't block
+// Optional auth, sets req.user if token present, but doesn't block
 async function optionalAuth(req, res, next) {
   const token = req.cookies?.token || req.headers.authorization?.replace('Bearer ', '');
   if (token) {

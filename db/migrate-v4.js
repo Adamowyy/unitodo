@@ -1,4 +1,4 @@
-// db/migrate-v4.js — Add 'comment' to items type check constraint
+// db/migrate-v4.js: Add 'comment' to items type check constraint
 require('dotenv').config({ path: '.env.local' });
 const { Pool } = require('pg');
 

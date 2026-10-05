@@ -1,4 +1,4 @@
-// db/migrate-v5.js — Create reactions table
+// db/migrate-v5.js: Create reactions table
 require('dotenv').config({ path: '.env.local' });
 const { Pool } = require('pg');
 

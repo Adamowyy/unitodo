@@ -1,4 +1,4 @@
-// db/pg.js — PostgreSQL connection pool for Vercel serverless
+// db/pg.js: PostgreSQL connection pool for Vercel serverless
 const { Pool } = require('pg');
 
 let pool;
@@ -20,7 +20,7 @@ function getPool() {
   return pool;
 }
 
-// Query helper — use for all DB queries
+// Query helper, use for all DB queries
 async function query(sql, params = []) {
   const client = getPool();
   const result = await client.query(sql, params);
@@ -39,7 +39,7 @@ async function getAll(sql, params = []) {
   return result.rows;
 }
 
-// Run insert/update/delete — returns full result
+// Run insert/update/delete, returns full result
 async function run(sql, params = []) {
   return await query(sql, params);
 }
