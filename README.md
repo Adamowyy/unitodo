@@ -39,6 +39,51 @@ lives in `i18n/index.js`, one table per language, so a third language is one mor
   forced change on first login, account deletion.
 - **Privacy policy page**: a generic template for whoever operates the instance.
 
+## API
+
+A JSON API lets a bot or a script read and add tasks with an API key instead of a login session.
+A key belongs to one user and sees exactly the groups that user is a member of, so no extra access
+rules are needed. Every response is JSON.
+
+### Keys
+
+Keys are created from the command line and stored only as a SHA-256 hash; the plain key is printed
+once and cannot be recovered later.
+
+```bash
+node db/migrate-v8.js                                       # creates the api_keys table
+node scripts/api-key.js create <userId or username> Pat    # prints the key once
+node scripts/api-key.js list                               # id, owner, preview, last used, revoked
+node scripts/api-key.js revoke <keyId>                     # the key stops working immediately
+```
+
+Send the key on every request, either header works:
+
+```bash
+curl https://your-instance.example/api/v1/groups -H "Authorization: Bearer ut_..."
+curl https://your-instance.example/api/v1/groups -H "X-API-Key: ut_..."
+```
+
+### Endpoints
+
+- `GET /api/v1/me`: the user the key belongs to.
+- `GET /api/v1/groups`: groups with role, member, task and note counters.
+- `GET /api/v1/groups/:id/tasks?status=todo|in_progress|done&q=text`: root tasks of a group, each
+  with its `subtasks` array.
+- `POST /api/v1/groups/:id/tasks`: adds a task. Body: `title` (required), `content`, `priority`
+  (1-4), `status` (`todo`, `in_progress`, `done`), `due_date` (`YYYY-MM-DD`). Returns `201` with
+  the created task.
+- `GET /api/v1/tasks/:id`: one task with its subtasks.
+
+```bash
+curl -X POST https://your-instance.example/api/v1/groups/2/tasks \
+  -H "Authorization: Bearer ut_..." -H "Content-Type: application/json" \
+  -d '{"title":"Check the bot logs","priority":3,"due_date":"2026-12-31"}'
+```
+
+Errors come back as `{ "error": "unauthorized" | "bad_request" | "not_found" | "server_error", "message": "..." }`.
+A missing, unknown or revoked key is `401`, a group the user is not a member of is `404`.
+
 ## Screenshots
 
 ![The kanban board: Todo, In progress and Done, with subtasks and emoji reactions on the cards](docs/tasks.jpg)
@@ -80,7 +125,7 @@ routing to match production.
 ### Migrations
 
 `npm run migrate` is idempotent, it creates the schema when it is missing. `db/migrate-v2.js` up to
-`db/migrate-v7.js` are the incremental steps that were applied to the live database during
+`db/migrate-v8.js` are the incremental steps that were applied to the live database during
 development and are kept for the record; a fresh install only needs `db/migrate.js`.
 
 ## Deploy
@@ -131,7 +176,8 @@ docs/          the screenshots used above
 i18n/          every user-visible string, one table per language
 lib/           shared validation rules
 public/        front-end JavaScript, icons
-routes/        dashboard, groups, notes, tasks, admin panel
+routes/        dashboard, groups, notes, tasks, admin panel, api.js (key API)
+scripts/       api-key.js, create, list and revoke API keys
 views/         EJS templates (layout.ejs is the shell)
 tests/         node --test suite
 server.js      Express app, also the Vercel entry point
@@ -152,3 +198,7 @@ Interfejs jest dostępny w języku **angielskim (domyślnym)** i **polskim**, j�
 nawigacji, a wszystkie teksty leżą w `i18n/index.js`. Instalacja: `npm install`, `npm run migrate`,
 `npm run server`. Wersja desktopowa (Electron, Windows) wymaga adresu wdrożenia w zmiennej
 `UNITODO_URL` albo w pliku `unitodo.config.json`. Testy: `npm test`. Licencja: MIT.
+
+API (klucz zamiast sesji): `node db/migrate-v8.js`, potem `node scripts/api-key.js create <użytkownik> <opis>`
+wypisuje klucz raz; nagłówek `Authorization: Bearer <klucz>` albo `X-API-Key`. Endpointy: `GET /api/v1/groups`,
+`GET /api/v1/groups/:id/tasks`, `POST /api/v1/groups/:id/tasks`, `GET /api/v1/tasks/:id`. Szczegóły wyżej.

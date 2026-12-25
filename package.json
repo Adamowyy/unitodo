@@ -10,6 +10,7 @@
     "dev": "vercel dev",
     "deploy": "vercel --prod --yes",
     "migrate": "node db/migrate.js",
+    "api-key": "node scripts/api-key.js",
     "test": "node --test",
     "build": "electron-builder --win",
     "build:portable": "electron-builder --win portable"

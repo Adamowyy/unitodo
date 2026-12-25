@@ -37,6 +37,10 @@ app.set('views', path.join(__dirname, 'views'));
 const authRoutes = require('./auth/routes');
 app.use('/', authRoutes);
 
+// API key routes (key auth, no session)
+const apiRouter = require('./routes/api');
+app.use('/api/v1', apiRouter);
+
 // Public pages (no auth required)
 app.get('/privacy', (req, res) => {
   res.render('layout', {
