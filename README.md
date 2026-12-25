@@ -66,23 +66,53 @@ curl https://your-instance.example/api/v1/groups -H "X-API-Key: ut_..."
 
 ### Endpoints
 
+A key works for the whole board, not just reading: it can add and edit tasks, tick them off,
+delete them, add subtasks and manage groups and their categories.
+
 - `GET /api/v1/me`: the user the key belongs to.
 - `GET /api/v1/groups`: groups with role, member, task and note counters.
+- `GET /api/v1/categories`: the distinct categories the user's groups already use.
+- `POST /api/v1/groups`: creates a group owned by the key's user. Body: `name` (required),
+  `description`, `category`. Returns `201` with the group.
+- `PATCH /api/v1/groups/:id`: renames or moves a group. Body: any of `name`, `description`,
+  `category` (an empty string clears the category). Only the group owner may call it, another
+  member gets `403`.
 - `GET /api/v1/groups/:id/tasks?status=todo|in_progress|done&q=text`: root tasks of a group, each
   with its `subtasks` array.
 - `POST /api/v1/groups/:id/tasks`: adds a task. Body: `title` (required), `content`, `priority`
-  (1-4), `status` (`todo`, `in_progress`, `done`), `due_date` (`YYYY-MM-DD`). Returns `201` with
-  the created task.
+  (1-4), `status` (`todo`, `in_progress`, `done`), `due_date` (`YYYY-MM-DD`), `assigned_to`
+  (a member of the group). Returns `201` with the created task.
 - `GET /api/v1/tasks/:id`: one task with its subtasks.
+- `PATCH /api/v1/tasks/:id`: edits a task in place. Body: any of `title`, `content`, `priority`,
+  `status`, `due_date` (`null` or `""` clears it), `assigned_to` (a member id, or `null`).
+  Setting `status` to `done` marks the task completed, any other status clears `is_completed`.
+  Returns the updated task.
+- `DELETE /api/v1/tasks/:id`: removes the task together with its subtasks.
+- `POST /api/v1/tasks/:id/subtasks`: adds a subtask to a top level task. Body: `title`
+  (required), `content`, `priority` (defaults to the parent's).
 
 ```bash
 curl -X POST https://your-instance.example/api/v1/groups/2/tasks \
   -H "Authorization: Bearer ut_..." -H "Content-Type: application/json" \
   -d '{"title":"Check the bot logs","priority":3,"due_date":"2026-12-31"}'
+
+curl -X PATCH https://your-instance.example/api/v1/tasks/84 \
+  -H "Authorization: Bearer ut_..." -H "Content-Type: application/json" \
+  -d '{"status":"done"}'
+
+curl -X PATCH https://your-instance.example/api/v1/groups/2 \
+  -H "Authorization: Bearer ut_..." -H "Content-Type: application/json" \
+  -d '{"category":"Bots"}'
 ```
 
-Errors come back as `{ "error": "unauthorized" | "bad_request" | "not_found" | "server_error", "message": "..." }`.
-A missing, unknown or revoked key is `401`, a group the user is not a member of is `404`.
+Errors come back as `{ "error": "unauthorized" | "bad_request" | "forbidden" | "not_found" | "rate_limited" | "server_error", "message": "..." }`.
+A missing, unknown or revoked key is `401`, a group or task the user cannot see is `404`,
+changing a group the user does not own is `403`.
+
+Each key may send **120 requests per minute**; after that the API answers `429` with
+`{ "error": "rate_limited", "retry_after_seconds": 60 }` and the standard `RateLimit` headers.
+The counter lives in memory per server instance, so a deployed instance may allow slightly
+more across cold starts.
 
 ## Screenshots
 
@@ -201,4 +231,6 @@ nawigacji, a wszystkie teksty leżą w `i18n/index.js`. Instalacja: `npm install
 
 API (klucz zamiast sesji): `node db/migrate-v8.js`, potem `node scripts/api-key.js create <użytkownik> <opis>`
 wypisuje klucz raz; nagłówek `Authorization: Bearer <klucz>` albo `X-API-Key`. Endpointy: `GET /api/v1/groups`,
-`GET /api/v1/groups/:id/tasks`, `POST /api/v1/groups/:id/tasks`, `GET /api/v1/tasks/:id`. Szczegóły wyżej.
+`POST /api/v1/groups`, `PATCH /api/v1/groups/:id`, `GET /api/v1/categories`, `GET /api/v1/groups/:id/tasks`,
+`POST /api/v1/groups/:id/tasks`, `GET /api/v1/tasks/:id`, `PATCH /api/v1/tasks/:id`, `DELETE /api/v1/tasks/:id`,
+`POST /api/v1/tasks/:id/subtasks`. Limit: 120 zapytań na minutę na klucz. Szczegóły wyżej.
